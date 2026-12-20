@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>异星工厂 · 基地总览 v5</title>
+<style>
+:root{--bg:#070a0e;--bg2:#0a0f16;--panel:#10161f;--panel2:#131a24;--line:#1c2632;--line2:#2a3646;--txt:#e8eef7;--dim:#8a96a8;--faint:#5b6676;--acc:#e0b52e;--acc2:#f2c94c;--teal:#4fb3a8;--good:#62c894;--bad:#ef6b6b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg2);color:var(--txt);font:13px/1.5 "Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100vh}
+header{display:flex;align-items:center;gap:9px;padding:8px 14px;background:rgba(12,17,24,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap;min-height:46px}
+h1{font-size:14px;font-weight:650;letter-spacing:.3px;white-space:nowrap;flex:none;display:flex;align-items:center;gap:8px}
+h1::before{content:"";width:8px;height:8px;border-radius:2px;background:linear-gradient(135deg,var(--acc2),#a07c14);box-shadow:0 0 8px rgba(224,181,46,.45)}
+.tag{font-size:11px;color:#93a0b2;border:1px solid var(--line);border-radius:999px;padding:0 7px}
+.grp{display:flex;gap:3px;background:#0c1219;border:1px solid var(--line);border-radius:9px;padding:3px}
+.grp button{background:none;border:1px solid transparent;color:var(--dim);font-size:11.5px;padding:3px 10px;border-radius:6px;cursor:pointer;transition:.15s}
+.grp button:hover{color:var(--txt)}
+.grp button.on{background:linear-gradient(180deg,#2a2412,#1e1a0d);border-color:#4a3d1a;color:var(--acc2)}
+.grp.dim button{font-size:11px;padding:3px 8px;border-radius:6px}
+.grp.dim button.on{background:#15202b;color:#9ad2ec;border-color:#27394a}
+select{background:#0c1219;border:1px solid var(--line);color:var(--txt);font-size:11.5px;padding:4px 8px;border-radius:8px;outline:none}
+select:hover{border-color:var(--line2)}
+.stats{margin-left:auto;display:flex;gap:8px;font-size:11.5px;color:var(--dim);white-space:nowrap}
+.stats>div{display:flex;gap:6px;align-items:center;background:#0c1219;border:1px solid var(--line);border-radius:8px;padding:3px 9px}
+.stats b{color:var(--acc);font-variant-numeric:tabular-nums}
+main{flex:1;display:flex;min-height:0}
+#wrap{flex:1;position:relative;min-width:0;background:radial-gradient(1200px 700px at 50% 40%, #0d1219 0%, #06080b 100%)}
+canvas{display:block;width:100%;height:100%;cursor:grab}
+canvas.dragging{cursor:grabbing}
+aside{width:356px;flex:none;background:linear-gradient(180deg,var(--panel),#0c1118);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;border-bottom:1px solid var(--line);flex:none;padding:0 6px}
+.tabs button{flex:1;background:none;border:none;color:var(--dim);font-size:12.5px;padding:11px 4px;cursor:pointer;border-bottom:2px solid transparent;transition:.15s;font-weight:500}
+.tabs button:hover{color:var(--txt)}
+.tabs button.on{color:var(--acc2);border-bottom-color:var(--acc)}
+#pane{flex:1;overflow:auto;padding:12px 14px}
+.h{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;color:var(--dim);margin:14px 0 6px;display:flex;align-items:center;gap:7px}
+.h:first-child{margin-top:0}
+.h::before{content:"";width:3px;height:10px;border-radius:2px;background:var(--acc);flex:none}
+.empty{color:var(--dim);font-size:12px;line-height:1.9}
+.name{font-size:16px;font-weight:650;letter-spacing:.2px}
+.sub{font-size:11px;color:var(--dim);margin:3px 0 10px}
+.kv{display:grid;grid-template-columns:78px 1fr;gap:4px 10px;font-size:12px;margin-bottom:10px;background:#0d131b;border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+.kv span:nth-child(odd){color:var(--dim)}
+.bar{height:5px;background:#1a2330;border-radius:3px;overflow:hidden;margin:3px 0 9px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#b38a1c,var(--acc2));border-radius:3px}
+.slots{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:5px 0}
+.slot{aspect-ratio:1;background:#0e141c;border:1px solid #1e2836;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#cfd6e2;overflow:hidden;position:relative}
+.slot.on{font-weight:600}
+.slot .cnt{position:absolute;bottom:0;right:1px;font-size:9px;color:#fff;text-shadow:0 0 3px #000}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:3px 7px;font-size:11.5px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.legend .c{color:var(--dim);font-size:11px;margin-left:2px}
+.tbl{width:100%;font-size:11.5px;border-collapse:collapse}
+.tbl td{padding:4px 0;border-bottom:1px solid #16202b}
+.tbl td:last-child{text-align:right;color:var(--dim)}
+.tbl tr:last-child td{border:none}
+.alarm{border:1px solid var(--line2);border-radius:9px;padding:10px;margin-top:10px;background:#0d131b}
+.alarm .t{font-size:11px;letter-spacing:.5px;color:var(--acc);margin-bottom:7px;display:flex;justify-content:space-between}
+.alarm label{display:flex;align-items:center;gap:5px;font-size:11.5px;margin:4px 0;white-space:nowrap}
+.alarm input[type=number]{width:42px;background:#070a0e;border:1px solid var(--line);color:var(--txt);border-radius:3px;padding:1px 4px;font-size:11.5px}
+.alarm .row{display:flex;align-items:center;gap:4px;font-size:11.5px;margin:4px 0;white-space:nowrap}
+.alarm .hint{font-size:11px;color:var(--dim);margin-top:6px;line-height:1.5}
+.alarm button{margin-top:8px;width:100%;padding:6px;background:linear-gradient(180deg,#2a2412,#1e1a0d);border:1px solid #4a3d1a;color:var(--acc2);border-radius:6px;font-size:11.5px;cursor:pointer}
+.alarm button:hover{filter:brightness(1.15)}
+footer{padding:6px 14px;background:rgba(12,17,24,.9);border-top:1px solid var(--line);font-size:11px;color:var(--dim);display:flex;gap:14px;flex:none;align-items:center}
+#tip{position:fixed;pointer-events:none;background:rgba(9,13,19,.96);border:1px solid var(--line2);border-radius:8px;padding:7px 10px;font-size:12px;line-height:1.6;display:none;z-index:99;box-shadow:0 12px 30px rgba(0,0,0,.6);max-width:340px}
+#tip b{color:#fff}#tip em{color:var(--dim);font-style:normal}
+#players{position:absolute;left:12px;top:12px;z-index:30;min-width:165px;background:rgba(9,13,19,.88);border:1px solid var(--line2);border-radius:9px;padding:7px 9px;font-size:12px;box-shadow:0 12px 30px rgba(0,0,0,.45);backdrop-filter:blur(8px)}
+#players .ph{display:flex;justify-content:space-between;gap:10px;color:var(--dim);font-size:11px;letter-spacing:.5px;margin-bottom:4px}
+#players .pl{display:flex;align-items:center;gap:6px;padding:3px 5px;border-radius:6px;cursor:pointer;border:1px solid transparent;white-space:nowrap}
+#players .pl:hover{background:#16212d;border-color:#263749}
+#players .pl.on{background:#1b2d1f;border-color:#35583b}
+#players .dot{width:7px;height:7px;border-radius:50%;background:#4a5564;flex:none}
+#players .dot.on{background:#62c894;box-shadow:0 0 6px rgba(98,200,148,.8)}
+#players .pn{flex:1;overflow:hidden;text-overflow:ellipsis;max-width:100px}
+#players .po{font-size:11px;color:#8a96a8}
+#chart{width:100%;height:150px;display:block;margin-top:4px}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#24303f;border-radius:5px;border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:#31425a;background-clip:content-box}
+::selection{background:rgba(224,181,46,.3)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>异星工厂 · 基地总览</h1>
+    <select id="navSel" onchange="if(this.value)location.href=this.value" style="background:#0c1219;border:1px solid var(--line);color:var(--txt);font-size:11.5px;padding:4px 8px;border-radius:8px">
+      <option value="">页面切换</option>
+      <option value="/stats">数据统计</option>
+      <option value="/research">科研列表</option>
+    </select>
+    <span class="tag">v5</span>
+    <select id="surface"></select>
+    <div class="grp"><button data-v="base" class="on">主基地</button><button data-v="all">全图</button><button data-v="mine">矿区</button></div>
+    <div class="grp dim"><button class="on" data-layer="icons">图标</button><button class="on" data-layer="ore">矿脉</button><button class="on" data-layer="belt">传送带</button><button class="on" data-layer="pipe">管道</button><button class="on" data-layer="terrain">地形</button><button data-layer="inserter">机械臂</button><button data-layer="enemy">虫巢</button></div>
+    <button id="authBtn" style="background:#0c1219;border:1px solid var(--line);color:#cfd6e2;font-size:11.5px;padding:4px 11px;border-radius:8px;cursor:pointer">登录</button>
+    <button id="ntfBtn" title="通知设置" style="background:#0c1219;border:1px solid var(--line);color:#cfd6e2;font-size:11.5px;padding:4px 11px;border-radius:8px;cursor:pointer">⚙ 通知</button>
+    <div class="stats">
+      <div>实体 <b id="s-ent"></b></div><div>矿格 <b id="s-ore"></b></div>
+      <div>实际 <b id="s-pw"></b></div><div>装机 <b id="s-cap"></b></div>
+    </div>
+  </header>
+  <main>
+    <div id="wrap"><canvas id="map"></canvas><div id="players"></div></div>
+    <aside>
+      <div class="tabs"><button class="on" data-tab="detail">详情</button><button data-tab="stats">统计</button></div>
+      <div id="pane"></div>
+    </aside>
+  </main>
+  <footer><span>滚轮缩放 · 拖拽平移 · 悬停看名称 · 矿脉悬停高亮整片</span><span id="f-pick" style="color:#e0b52e"></span> <span id="f-zoom"></span><span id="f-lod"></span><span id="f-live"></span></footer>
+</div>
+<div id="tip"></div>
+<div id="ntfPanel" style="display:none;position:fixed;right:20px;top:54px;width:300px;background:#12151c;border:1px solid #2a303b;border-radius:10px;padding:14px 16px;z-index:80;box-shadow:0 14px 40px #000c">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <b style="font-size:13px">通知设置</b>
+    <button id="ntfClose" style="background:none;border:none;color:#8b93a5;font-size:16px;cursor:pointer">×</button>
+  </div>
+  <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin:9px 0;cursor:pointer">
+    <input type="checkbox" id="ntf-done"> 研究完成
+  </label>
+  <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin:9px 0;cursor:pointer">
+    <input type="checkbox" id="ntf-stall"> 研究卡住（无进展）
+  </label>
+  <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin:9px 0;cursor:pointer">
+    <input type="checkbox" id="ntf-alerts"> 看板告警（电力/矿量/容器）
+  </label>
+  <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin:9px 0;cursor:pointer">
+    <input type="checkbox" id="ntf-game"> 游戏内同步（有玩家时）
+  </label>
+  <div style="font-size:11px;color:#6a7080;margin:8px 0 10px">关闭后只影响 QQ/游戏内推送，页面数据照常采集</div>
+  <button id="ntfSave" style="width:100%;padding:6px;background:#22303f;border:1px solid #33445a;color:#9cc;border-radius:5px;font-size:12px;cursor:pointer">保存</button>
+  <div id="ntfMsg" style="font-size:11px;color:#5fbf8f;margin-top:7px;min-height:14px"></div>
+</div>
+
+<script>
+const D = __DATA__;
+const ZH = D.zh;
+function fmt(n){ n=+n||0; if(Math.abs(n)>=1e6) return (n/1e6).toFixed(2)+"M"; if(Math.abs(n)>=1e3) return (n/1e3).toFixed(1)+"k"; return n.toFixed(n%1?1:0); }
+function zh(n){ return ZH["entity-name"][n] || ZH["item-name"][n] || ZH["fluid-name"][n] || ZH["recipe-name"][n] || n; }
+function stZh(s){ if(!s) return "-"; const k=String(s).replace(/_/g,"-"); return ZH["entity-status"][k] || STATUS[s] || s; }
+const KIND={1:'容器',2:'采矿机',3:'组装机',4:'熔炉',5:'传送带',6:'分流器',7:'地下带',8:'电线杆',9:'锅炉',10:'发电机',11:'太阳能',12:'蓄电池',13:'实验室',14:'储液罐',15:'泵',16:'机械臂',17:'机器人物流',18:'墙',20:'炮塔',21:'管道',22:'雷达',23:'灯',24:'角色',25:'掉落物',26:'电力接口',27:'铁轨',28:'车站',29:'信号',30:'其它',31:'列车',32:'火箭井',33:'平台',34:'平台核心',35:'推进器',36:'农业塔',37:'避雷针',38:'插件塔',39:'收集器',40:'货舱',41:'热管',42:'电路',43:'显示板',44:'开关',45:'扬声器',46:'地雷',47:'机甲',48:'汽车',49:'装载机',99:'虫巢'};
+const EDGE={1:'#8a6a2a',2:'#3f6f8a',3:'#8a7a18',4:'#8a3a18',5:'#4a5260',99:'#8a2a2a'};
+const KC={1:'#c9a04e',2:'#6aa3bf',3:'#e0b52e',4:'#d1662f',5:'#6b7380',6:'#788291',7:'#717b89',8:'#4a5262',9:'#966d44',10:'#849bb2',11:'#6a8fb5',12:'#5f9e90',13:'#9889c0',14:'#89966e',15:'#72909a',16:'#8d8265',17:'#7589a8',18:'#737880',20:'#a87370',21:'#4f7f8f',22:'#7f7fa8',23:'#a8a45f',24:'#d0d0d0',25:'#c0a0c0',26:'#5f8f9f',27:'#8a93a3',28:'#d6b25e',29:'#6fa8c9',30:'#828793',31:'#c9c9c9',32:'#b08560',33:'#7f9db5',34:'#5f9fb5',35:'#c07a5a',36:'#7fa55f',37:'#9fc6e0',38:'#b08f50',39:'#a0a86a',40:'#8a9db0',41:'#7f8b99',42:'#8f7f5f',43:'#5f8fa0',44:'#6f9f7a',45:'#9f9f6a',46:'#a05f5f',47:'#c05050',48:'#8a8a9a',49:'#5aa3a0',99:'#cf4036'};
+const ORE={'coal':'#7a808c','iron-ore':'#8fb8e0','copper-ore':'#e09a5e','stone':'#c4b58c','uranium-ore':'#72c772','athos_iron-ore':'#8fb8e0','athos_stone':'#c4b58c','kr-rare-metal-ore':'#b48fd4','crude-oil':'#585858'};
+const BELTC={'transport-belt':'#7d7869','fast-transport-belt':'#c0705e','express-transport-belt':'#5f86c0','kr-loader':'#5aa3a0','loader-1x1':'#5aa3a0'};
+function beltColor(n){ return BELTC[n] || '#'+((hash(n)%0xbbbbbb)+0x222222).toString(16).padStart(6,'0'); }
+function hash(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h;}
+const BAD={'no_power':1,'no_fuel':1,'no_ingredients':1,'no_minable_resources':1,'disabled':1,'broken':1};
+const WARN={'full_output':1,'waiting_for_space_in_destination':1,'no_recipe':1};
+const STATUS={normal:'空闲',working:'运行中',idle:'待机',no_power:'缺电',no_fuel:'缺燃料',no_ingredients:'缺原料',no_minable_resources:'无矿可采',full_output:'产物满',waiting_for_space_in_destination:'输出满',no_recipe:'无配方',disabled:'已禁用',broken:'损坏'};
+
+const cv=document.getElementById('map'); let ctx=cv.getContext('2d');
+const off=document.createElement('canvas'),octx=off.getContext('2d');
+let cacheKey='';
+let W=0,H=0,DPR=Math.min(window.devicePixelRatio||1,2);
+let pendingDraw=false, lastTipKey='';
+function scheduleDraw(){ if(pendingDraw) return; pendingDraw=true; requestAnimationFrame(function(){ pendingDraw=false; draw(); }); }
+let view={x:0,y:0,s:1},hover=null,sel=null,hoverBelt=null,hoverPipe=null,hoverCluster=null,hoverRail=null,pinnedCluster=null;
+let layers={ore:true,belt:true,pipe:true,inserter:false,enemy:false,terrain:true,icons:true};
+let tab='detail';
+
+let FINE = D.terrain_fine || null;
+let TERRAIN = D.terrain || {cliffs:[],water:[],meta:{step:8}};
+function rowToEnt(e){ return {x:e[0],y:e[1],k:e[2],u:e[3],n:e[4],s:e[5],d:e[6]||0,inv:e[7],ii:e[8],oo:e[9],ff:e[10],r:e[11],bi:(e[12]||[]).map(function(it,ix){return (Array.isArray(it)&&it.length>=3)?it:[ix+1,it[0],it[1]];}),ug:e[13],fl:e[14],bb:e[15],hp:e[16],mhp:e[17],pg:e[18],ty:e[20],sn:e[21],b:e[2]===5||e[2]===6||e[2]===7}; }
+let ents=(D.ents||[]).map(rowToEnt);
+let ores=(D.ores||[]).map(o=>({x:o[0],y:o[1],n:o[2],a:o[3]}));
+const ICON_KINDS=new Set([1,2,3,4,9,10,11,12,13,14,15,17,20,22,23,26,28,30,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49]);
+const EIMG={}; let eimgT=0;
+function entImg(n){
+  let im=EIMG[n];
+  if(!im){
+    im=EIMG[n]=new Image();
+    im.onload=function(){ cacheKey=''; if(!eimgT) eimgT=setTimeout(function(){ eimgT=0; scheduleDraw(); }, 180); };
+    im.src='/icon/entity/'+n+'.png?v=2';
+  }
+  return im;
+}
+function entIcon(n){ return '<img src="/icon/entity/'+n+'.png?v=2" style="width:22px;height:22px;vertical-align:-5px;margin-right:6px;border-radius:3px" onerror="this.style.display=\'none\'">'; }
+const BK=16;
+const oreBuckets=new Map(), entBuckets=new Map(), oreAt=new Map();
+function rebuildOreBuckets(){oreBuckets.clear();oreAt.clear();for(let i=0;i<ores.length;i++){const o=ores[i];const k=Math.floor(o.x/BK)+','+Math.floor(o.y/BK);let a=oreBuckets.get(k);if(!a){a=[];oreBuckets.set(k,a);}a.push(o);oreAt.set(Math.floor(o.x)+','+Math.floor(o.y),i);}}
+rebuildOreBuckets();
+function rebuildEntBuckets(){entBuckets.clear();for(const e of ents){const k=Math.floor(e.x/BK)+','+Math.floor(e.y/BK);let a=entBuckets.get(k);if(!a){a=[];entBuckets.set(k,a);}a.push(e);}}
+rebuildEntBuckets();
+function visRange(){return {x1:Math.floor(view.x/BK)-2,x2:Math.floor((view.x+W/view.s)/BK)+2,y1:Math.floor(view.y/BK)-2,y2:Math.floor((view.y+H/view.s)/BK)+2};}
+function eachVisEnt(fn){const r=visRange();for(let cx=r.x1;cx<=r.x2;cx++){const kx=cx+',';for(let cy=r.y1;cy<=r.y2;cy++){const arr=entBuckets.get(kx+cy);if(arr)for(const e of arr)fn(e);}}}
+function eachVisOre(fn){const r=visRange();for(let cx=r.x1;cx<=r.x2;cx++){const kx=cx+',';for(let cy=r.y1;cy<=r.y2;cy++){const arr=oreBuckets.get(kx+cy);if(arr)for(const o of arr)fn(o);}}}
+const MONITORS=[{u:4605},{u:6315},{u:6316}];
+let RULES=[];
+let authed=false;
+async function loadRules(){ try{ RULES=await fetch('/api/rules').then(r=>r.json()); if(!Array.isArray(RULES)) RULES=[]; }catch(e){ RULES=[]; } }
+async function saveRule(rule){
+  if(!authed){ alert('请先登录（右上角）再保存'); return; }
+  const arr=RULES.slice();
+  const i=arr.findIndex(x=>x.id===rule.id);
+  if(i>=0) arr[i]=rule; else arr.push(rule);
+  const r=await fetch('/api/rules',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rules:arr})});
+  const d=await r.json();
+  if(d.ok){ RULES=arr; alert('已保存，下一分钟生效'); draw(); }
+  else alert(d.error||'保存失败');
+}
+function ruleFor(pred){ return RULES.find(pred); }
+window.saveContainerRule=async function(unit){
+  const pct=+document.getElementById('r_pct').value||20;
+  const mx=+document.getElementById('r_max').value||3;
+  const it=+document.getElementById('r_int').value||30;
+  const on=document.getElementById('r_en').checked;
+  await saveRule({id:'box-'+unit,type:'container',unit:+unit,pct:pct,max:mx,interval:it*60,enabled:on,desc:'容器装载率低于 '+pct+'%'});
+};
+window.saveMachineRule=async function(types,label){
+  const mins=+document.getElementById('r_mins').value||10;
+  const mx=+document.getElementById('r_max').value||3;
+  const it=+document.getElementById('r_int').value||30;
+  const on=document.getElementById('r_en').checked;
+  await saveRule({id:'stop-'+types.join('-'),type:'machine_stopped',types:types,minutes:mins,max:mx,interval:it*60,enabled:on,desc:label+'连续停机 '+mins+' 分钟'});
+};
+window.saveOreRule=async function(name){
+  const pct=+document.getElementById('r_pct').value||20;
+  const mx=+document.getElementById('r_max').value||3;
+  const it=+document.getElementById('r_int').value||60;
+  const on=document.getElementById('r_en').checked;
+  await saveRule({id:'ore-'+name,type:'ore',name:name,pct:pct,max:mx,interval:it*60,enabled:on,desc:name+' 剩余低于基线 '+pct+'%'});
+};
+
+// ---------- ore clusters ----------
+function gk(x,y){return (x|0)+','+(y|0);}
+let clusters=[], oreToCluster=new Int32Array(ores.length).fill(-1);
+function buildClusters(){
+  const grid=new Map();
+  ores.forEach((o,i)=>grid.set(gk(Math.floor(o.x),Math.floor(o.y)),i));
+  const seen=new Uint8Array(ores.length);
+  for(let i=0;i<ores.length;i++){
+    if(seen[i]) continue;
+    const stack=[i], cells=[];
+    seen[i]=1;
+    while(stack.length){
+      const j=stack.pop(); cells.push(j);
+      const o=ores[j];
+      for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+        if(!dx&&!dy)continue;
+        const n=grid.get(gk(Math.floor(o.x)+dx,Math.floor(o.y)+dy));
+        if(n!==undefined&&!seen[n]&&ores[n].n===o.n){seen[n]=1;stack.push(n);}
+      }
+    }
+    const id=clusters.length;
+    let total=0; for(const c of cells) total+=ores[c].a;
+    for(const c of cells) oreToCluster[c]=id;
+    clusters.push({id, cells, n:ores[i].n, total, tiles:cells.length});
+  }
+}
+buildClusters();
+
+// ---------- belt lines ----------
+const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
+let beltLines=[];
+function buildBelts(){
+  const grid=new Map();
+  for(const e of ents){ if(!e.b) continue; grid.set(gk(Math.floor(e.x),Math.floor(e.y)),e); }
+  const used=new Set(); const out=[];
+  for(const e of ents){
+    if(!e.b) continue;
+    const k=gk(Math.floor(e.x),Math.floor(e.y));
+    if(used.has(k)) continue;
+    if(e.k===6||e.k===7){ used.add(k); out.push({pts:[[Math.floor(e.x),Math.floor(e.y)]],n:e.n,d:Math.floor(e.d/4)%4,ug:e.k===7,sp:e.k===6,ugt:e.ug,items:[]}); continue; }
+    const d=Math.floor(e.d/4)%4, [dx,dy]=DIRS[d];
+    let sx=Math.floor(e.x), sy=Math.floor(e.y);
+    for(let g=0;g<400;g++){
+      const pk=gk(sx-dx,sy-dy), pe=grid.get(pk);
+      if(!pe||used.has(pk)||Math.floor(pe.d/4)%4!==d||pe.n!==e.n) break;
+      sx-=dx; sy-=dy;
+    }
+    const pts=[], items=[]; let cx=sx,cy=sy;
+    for(let g=0;g<600;g++){
+      const ck=gk(cx,cy), ce=grid.get(ck);
+      if(!ce||used.has(ck)||Math.floor(ce.d/4)%4!==d||ce.n!==e.n) break;
+      used.add(ck); pts.push([cx,cy]);
+      if(ce.bi) for(const it of ce.bi) items.push(it);
+      cx+=dx; cy+=dy;
+    }
+    if(pts.length) out.push({pts,n:e.n,d,ug:e.k===7,sp:e.k===6,items});
+  }
+  return out;
+}
+
+function bounds(f){
+  let x1=1e9,x2=-1e9,y1=1e9,y2=-1e9;
+  for(const e of ents){ if(!f(e)) continue; x1=Math.min(x1,e.x);x2=Math.max(x2,e.x);y1=Math.min(y1,e.y);y2=Math.max(y2,e.y);}
+  return {x1:x1-14,x2:x2+14,y1:y1-14,y2:y2+14};
+}
+const CORE=new Set([1,2,3,4,10,11,13,14]);
+const PROD=new Set([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,21,22]);
+function _vb(b){ return b && (b.x2-b.x1)>1 && b.x1>-1e8 && b.x2<1e8; }
+function _bSafe(f,fb){ const b=bounds(f); return _vb(b)?b:fb; }
+const _terr=TERRAIN.meta||{};
+const _fb=_vb({x1:_terr.bx1,x2:_terr.bx2,y1:_terr.by1,y2:_terr.by2})?{x1:_terr.bx1,y1:_terr.by1,x2:_terr.bx2,y2:_terr.by2}:{x1:-200,y1:-200,x2:200,y2:200};
+const B_ALL=_bSafe(e=>PROD.has(e.k),_fb);
+const B_BASE=_bSafe(e=>CORE.has(e.k)&&e.x>-200,B_ALL);
+const B_MINE=_bSafe(e=>e.k===2,B_ALL);
+function fit(b){ const w=b.x2-b.x1,h=b.y2-b.y1; view.s=Math.min(W/w,H/h); view.x=b.x1-(W/view.s-w)/2; view.y=b.y1-(H/view.s-h)/2; upd(); }
+function upd(){
+  document.getElementById('f-zoom').textContent='缩放 '+Math.round(view.s*100)+'%';
+  document.getElementById('f-lod').textContent='细节：'+(view.s<2.2?'仅大件':view.s<5?'+传送带':view.s<11?'+机械臂':'全部');
+}
+const SX=x=>(x-view.x)*view.s, SY=y=>(y-view.y)*view.s;
+function resize(){
+  const r=cv.parentElement.getBoundingClientRect();
+  W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;
+  cv.style.width=W+'px';cv.style.height=H+'px';
+  ctx.setTransform(DPR,0,0,DPR,0,0);draw();
+}
+
+function entRect(e){
+  if(e.bb && e.bb.length===4){
+    let w=e.bb[2]-e.bb[0], h=e.bb[3]-e.bb[1];
+    if(e.k===31){
+      const dd=Math.floor((e.d||0)/2)%8;
+      if(dd%4===2){ const t=w; w=h; h=t; }
+    }
+    return {x:e.x-w/2, y:e.y-h/2, w:w, h:h};
+  }
+  return {x:e.x-0.5, y:e.y-0.5, w:1, h:1};
+}
+function drawCellRect(r, fill, stroke){
+  const px=SX(r.x), py=SY(r.y), pw=r.w*view.s, ph=r.h*view.s;
+  if(px+pw<-4||py+ph<-4||px>W+4||py>H+4) return;
+  ctx.fillStyle=fill; ctx.fillRect(px,py,pw,ph);
+  if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=1; ctx.strokeRect(px+0.5,py+0.5,Math.max(1,pw-1),Math.max(1,ph-1)); }
+}
+function drawOres(){
+  if(!layers.ore) return;
+  const cell=Math.max(view.s,1);
+  eachVisOre(function(o){
+    const gx=Math.floor(o.x), gy=Math.floor(o.y);
+    const px=SX(gx), py=SY(gy);
+    if(px<-2||py<-2||px>W+2||py>H+2) return;
+    ctx.globalAlpha=0.55+Math.min(1,o.a/76000)*0.42;
+    ctx.fillStyle=ORE[o.n]||'#808080';
+    ctx.fillRect(px,py,cell,cell);
+  });
+  ctx.globalAlpha=1;
+}
+
+function drawBelts(){
+  if(!layers.belt||view.s<1.4) return;
+  const cell=Math.max(view.s,1.2);
+  eachVisEnt(function(e){
+    if(!e.b) return;
+    if(e.k===6 || e.k===7){
+      const r=entRect(e);
+      drawCellRect(r, beltColor(e.n), '#0a0c10');
+      return;
+    }
+    const px=SX(Math.floor(e.x)), py=SY(Math.floor(e.y));
+    if(px<-4||py<-4||px>W+4||py>H+4) return;
+    const col=beltColor(e.n);
+    ctx.globalAlpha=0.5;
+    ctx.fillStyle=col;
+    ctx.fillRect(px,py,cell,cell);
+    ctx.globalAlpha=1;
+    if(view.s>=2.5){
+      const r=(e.d||0)*Math.PI/8, L=cell*0.8;
+      ctx.strokeStyle=col; ctx.lineWidth=Math.max(1,cell*0.35);
+      ctx.beginPath();
+      ctx.moveTo(px+cell/2-Math.cos(r)*L/2, py+cell/2-Math.sin(r)*L/2);
+      ctx.lineTo(px+cell/2+Math.cos(r)*L/2, py+cell/2+Math.sin(r)*L/2);
+      ctx.stroke();
+    }
+  });
+}
+
+
+function drawEntName(e, r){
+  if(e.k===5||e.k===6||e.k===7||e.k===8||e.k===21||e.k===16||e.k===99||e.k===9||e.k===18||e.k===27||e.k===29||e.k===31) return;
+  const w=r.w*view.s, h=r.h*view.s;
+  if(w<8||h<8) return;
+  const full=(ZH['entity-name']&&ZH['entity-name'][e.n])||e.n;
+  if(!full) return;
+  const maxW=w*0.92, maxH=h*0.92;
+  // 从大到小尝试字号，优先单行
+  let fs=Math.min(maxW, maxH, 16);
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  // 单行能放下就单行
+  for(; fs>=6; fs-=0.5){
+    ctx.font=fs+'px "Microsoft YaHei",sans-serif';
+    if(ctx.measureText(full).width <= maxW && fs <= maxH*0.9){
+      ctx.fillStyle='rgba(8,10,14,0.8)';
+      ctx.fillText(full, SX(r.x)+w/2+1, SY(r.y)+h/2+1);
+      ctx.fillStyle='#fff';
+      ctx.fillText(full, SX(r.x)+w/2, SY(r.y)+h/2);
+      ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+      return;
+    }
+  }
+  // 换行显示全文
+  fs=Math.max(6, Math.min(maxH/2.2, 12));
+  ctx.font=fs+'px "Microsoft YaHei",sans-serif';
+  const perLine=Math.max(1, Math.floor(maxW/(fs*0.95)));
+  const lines=[];
+  for(let i=0;i<full.length;i+=perLine) lines.push(full.slice(i,i+perLine));
+  const maxLines=Math.max(1, Math.floor(maxH/(fs*1.15)));
+  const show=lines.slice(0, maxLines);
+  const lh=fs*1.15;
+  const y0=SY(r.y)+h/2-(show.length-1)*lh/2;
+  for(let i=0;i<show.length;i++){
+    if(i===show.length-1 && lines.length>maxLines){
+      // 最后一行加省略
+    }
+    ctx.fillStyle='rgba(8,10,14,0.8)';
+    ctx.fillText(show[i], SX(r.x)+w/2+1, y0+i*lh+1);
+    ctx.fillStyle='#fff';
+    ctx.fillText(show[i], SX(r.x)+w/2, y0+i*lh);
+  }
+  ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+}
+
+
+let T_IMG=null, COAST=[], CLIFFLINES=[];
+function buildTerrainData(){
+  const m=TERRAIN.meta||{}; const st=TERRAIN.step||m.step||8;
+  if(TERRAIN.water_b64){
+    const bx1=TERRAIN.x1, by1=TERRAIN.y1, nx=TERRAIN.nx, ny=TERRAIN.ny;
+    if(bx1===undefined||by1===undefined||!nx||!ny) return;
+    let raw;
+    try{ raw=atob(TERRAIN.water_b64); }catch(e){ return; }
+    const img=document.createElement('canvas'); img.width=nx; img.height=ny;
+    const ic=img.getContext('2d'); const idata=ic.createImageData(nx,ny); const data=idata.data;
+    for(let i=0;i<nx*ny;i++){
+      const bit=(raw.charCodeAt(i>>3)>>(i&7))&1;
+      const o=i*4;
+      if(bit){data[o]=48;data[o+1]=69;data[o+2]=88;data[o+3]=255;}
+      else{data[o]=26;data[o+1]=29;data[o+2]=36;data[o+3]=255;}
+    }
+    ic.putImageData(idata,0,0);
+    T_IMG={canvas:img,bx1,by1,st,nx,ny};
+    COAST=[];
+  } else {
+    if(m.bx1===undefined||m.bx1===null) return;
+    const bx1=Math.floor(m.bx1),by1=Math.floor(m.by1),bx2=Math.floor(m.bx2),by2=Math.floor(m.by2);
+    const nx=Math.max(1,Math.ceil((bx2-bx1)/st)+1),ny=Math.max(1,Math.ceil((by2-by1)/st)+1);
+    const wset=new Set();
+    for(const w of (TERRAIN.water||[])) wset.add(w[0]+','+w[1]);
+    const img=document.createElement('canvas');img.width=nx;img.height=ny;
+    const ic=img.getContext('2d');const idata=ic.createImageData(nx,ny);const data=idata.data;
+    for(let i=0;i<nx*ny;i++){data[i*4]=26;data[i*4+1]=29;data[i*4+2]=36;data[i*4+3]=255;}
+    for(const w of (TERRAIN.water||[])){
+      const ix=Math.round((w[0]-bx1)/st),iy=Math.round((w[1]-by1)/st);
+      if(ix<0||iy<0||ix>=nx||iy>=ny)continue;
+      const o=(iy*nx+ix)*4;data[o]=48;data[o+1]=69;data[o+2]=88;
+    }
+    ic.putImageData(idata,0,0);
+    T_IMG={canvas:img,bx1,by1,st,nx,ny};
+    const segs=[];
+    if(!(FINE&&FINE.runs&&FINE.runs.length)){
+      for(const w of (TERRAIN.water||[])){
+        const x=w[0],y=w[1];
+        if(!wset.has((x-st)+','+y))segs.push(x,y,x,y+st);
+        if(!wset.has((x+st)+','+y))segs.push(x+st,y,x+st,y+st);
+        if(!wset.has(x+','+(y-st)))segs.push(x,y,x+st,y);
+        if(!wset.has(x+','+(y+st)))segs.push(x,y+st,x+st,y+st);
+      }
+    }
+    COAST=segs;
+  }
+  const cl=TERRAIN.cliffs||[];
+  if(cl.length){
+    const seen=new Set();const lines=[];const key=c=>Math.round(c[0])+','+Math.round(c[1]);
+    const cmap=new Map(); for(const c of cl) cmap.set(Math.round(c[0])+','+Math.round(c[1]),c);
+    for(const c of cl){
+      const ck=key(c); if(seen.has(ck))continue;
+      const line=[c];seen.add(ck);let cur=c;
+      for(let step=0;step<400;step++){
+        let next=null,bestD=1e9;
+        const cx=Math.round(cur[0]),cy=Math.round(cur[1]);
+        for(let dx=-6;dx<=6;dx++)for(let dy=-6;dy<=6;dy++){
+          const cand=cmap.get((cx+dx)+','+(cy+dy));if(!cand)continue;
+          const dk=key(cand);if(seen.has(dk))continue;
+          const ddx=cand[0]-cur[0],ddy=cand[1]-cur[1];const d=ddx*ddx+ddy*ddy;
+          if(d<=36&&d<bestD){bestD=d;next=cand;}
+        }
+        if(!next)break;
+        line.push(next);seen.add(key(next));cur=next;
+      }
+      let x1=1e9,x2=-1e9,y1=1e9,y2=-1e9;
+      for(const p of line){x1=Math.min(x1,p[0]);x2=Math.max(x2,p[0]);y1=Math.min(y1,p[1]);y2=Math.max(y2,p[1]);}
+      lines.push({pts:line,bb:[x1,y1,x2,y2]});
+    }
+    CLIFFLINES=lines;
+  }
+}
+function drawTerrain(){
+  if(!layers.terrain) return;
+  if(!T_IMG) return;
+  const T=T_IMG;
+  const pw=T.nx*T.st*view.s, ph=T.ny*T.st*view.s;
+  const px=SX(T.bx1), py=SY(T.by1);
+  if(px+pw<-4||py+ph<-4||px>W+4||py>H+4) return;
+  ctx.save();
+  ctx.imageSmoothingEnabled=(view.s*T.st<6);
+  ctx.drawImage(T.canvas, px, py, pw, ph);
+  ctx.restore();
+  if(view.s>=0.5){
+    ctx.strokeStyle='rgba(150,205,245,0.75)';
+    ctx.lineWidth=Math.max(1, view.s*0.18);
+    ctx.beginPath();
+    if(FINE && FINE.runs){
+      for(const r of FINE.runs){
+        const rpx=SX(r[0]), rpy=SY(r[2]);
+        const rpw=r[1]*view.s;
+        if(rpx+rpw<-8||rpy<-8||rpx>W+8||rpy>H+8) continue;
+        ctx.moveTo(rpx,rpy); ctx.lineTo(rpx,rpy+view.s+0.6);
+        ctx.moveTo(rpx+rpw,rpy); ctx.lineTo(rpx+rpw,rpy+view.s+0.6);
+      }
+    } else {
+      const vx1=view.x-1,vx2=view.x+W/view.s+1,vy1=view.y-1,vy2=view.y+H/view.s+1;
+      for(let i=0;i<COAST.length;i+=4){
+        const sx1=COAST[i],sy1=COAST[i+1],sx2=COAST[i+2],sy2=COAST[i+3];
+        if(sx2<vx1||sx1>vx2||sy2<vy1||sy1>vy2) continue;
+        ctx.moveTo(SX(sx1),SY(sy1)); ctx.lineTo(SX(sx2),SY(sy2));
+      }
+    }
+    ctx.stroke();
+  }
+}
+
+function drawCliffs(){
+  if(!layers.terrain) return;
+  if(view.s<0.6||!CLIFFLINES.length) return;
+  const vx1=view.x-1,vx2=view.x+W/view.s+1,vy1=view.y-1,vy2=view.y+H/view.s+1;
+  ctx.strokeStyle='rgba(225,205,155,0.9)';
+  ctx.lineWidth=Math.max(1.2, view.s*0.3);
+  ctx.lineCap='round';
+  for(const L of CLIFFLINES){
+    const b=L.bb;
+    if(b[2]<vx1||b[0]>vx2||b[3]<vy1||b[1]>vy2) continue;
+    if(L.pts.length>=2){
+      ctx.beginPath();
+      ctx.moveTo(SX(L.pts[0][0]), SY(L.pts[0][1]));
+      for(let i=1;i<L.pts.length;i++) ctx.lineTo(SX(L.pts[i][0]), SY(L.pts[i][1]));
+      ctx.stroke();
+    } else {
+      const c=L.pts[0];
+      ctx.beginPath(); ctx.arc(SX(c[0]), SY(c[1]), Math.max(1.2, view.s*0.14), 0, Math.PI*2);
+      ctx.fillStyle='rgba(225,205,155,0.9)'; ctx.fill();
+    }
+  }
+}
+
+const RAIL_CURVE=new Set(["curved-rail-a","curved-rail-b","elevated-curved-rail-a","elevated-curved-rail-b","legacy-curved-rail"]);
+const RAIL_STRAIGHT=new Set(["straight-rail","elevated-straight-rail","half-diagonal-rail","elevated-half-diagonal-rail","rail-ramp","rail-support","legacy-straight-rail"]);
+let railNet=null;
+function railVec(dir){
+  const d=Math.floor((dir||0)/2)%8;
+  const v=[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]][d];
+  const l=Math.hypot(v[0],v[1])||1; return [v[0]/l,v[1]/l];
+}
+function buildRailNet(){
+  if(railNet) return railNet;
+  const pieces=[];
+  for(const e of ents){ if(e.k!==27) continue; pieces.push({i:pieces.length,e:e,x:e.x,y:e.y,ty:e.ty||e.n,dir:e.d||0,bb:e.bb||[e.x-0.5,e.y-0.5,e.x+0.5,e.y+0.5]}); }
+  const n=pieces.length;
+  const parent=Array.from({length:n},(_,i)=>i);
+  const find=a=>{ while(parent[a]!==a){ parent[a]=parent[parent[a]]; a=parent[a]; } return a; };
+  const uni=(a,b)=>{ a=find(a); b=find(b); if(a!==b) parent[a]=b; };
+  const adj=pieces.map(()=>[]);
+  const connect=(i,j)=>{ uni(i,j); adj[i].push(j); adj[j].push(i); };
+  const isS=p=>RAIL_STRAIGHT.has(p.ty), isC=p=>RAIL_CURVE.has(p.ty);
+  for(const p of pieces){
+    if(isS(p)){ const v=railVec(p.dir); p.v=v; p.a=[p.x-v[0],p.y-v[1]]; p.b=[p.x+v[0],p.y+v[1]]; }
+  }
+  const inBB=(p,pt,pad)=>{ const bb=p.bb; return pt[0]>=bb[0]-pad&&pt[0]<=bb[2]+pad&&pt[1]>=bb[1]-pad&&pt[1]<=bb[3]+pad; };
+  for(let i=0;i<n;i++){
+    for(let j=i+1;j<n;j++){
+      const A=pieces[i], B=pieces[j];
+      const dx=A.x-B.x, dy=A.y-B.y, dist=Math.hypot(dx,dy);
+      if(dist>8) continue;
+      if(isS(A)&&isS(B)){
+        const dot=Math.abs(A.v[0]*B.v[0]+A.v[1]*B.v[1]);
+        if(dot<0.95) continue;
+        const along=Math.abs((B.x-A.x)*A.v[0]+(B.y-A.y)*A.v[1]);
+        const perp=Math.abs((B.x-A.x)*A.v[1]-(B.y-A.y)*A.v[0]);
+        if(along>=1.4&&along<=2.6&&perp<0.4) connect(i,j);
+      } else if(isS(A)&&isC(B)){
+        if(dist<=3.3||inBB(B,A.a,1.4)||inBB(B,A.b,1.4)) connect(i,j);
+      } else if(isC(A)&&isS(B)){
+        if(dist<=3.3||inBB(A,B.a,1.4)||inBB(A,B.b,1.4)) connect(i,j);
+      } else if(isC(A)&&isC(B)){
+        if(dist>=2.8&&dist<=7.5) connect(i,j);
+      }
+    }
+  }
+  const comps={}, compOf={};
+  for(const p of pieces){ const r=find(p.i); (comps[r]=comps[r]||[]).push(p); compOf[p.e.u]=r; }
+  railNet={pieces,adj,comps,compOf,pathCache:{}};
+  return railNet;
+}
+function railCompPath(root){
+  const net=buildRailNet();
+  if(net.pathCache[root]) return net.pathCache[root];
+  const nodes=net.comps[root]||[]; const path=[];
+  if(nodes.length){
+    const deg=nodes.map(p=>net.adj[p.i].length);
+    if(Math.max(...deg)<=2){
+      let start=nodes[deg.indexOf(1)]||nodes[0];
+      const seen=new Set(); let cur=start;
+      while(cur&&!seen.has(cur.i)){
+        seen.add(cur.i); path.push([cur.x,cur.y]);
+        let nxt=null;
+        for(const j of net.adj[cur.i]){ if(!seen.has(j)){ nxt=net.pieces[j]; break; } }
+        cur=nxt;
+      }
+    }
+  }
+  net.pathCache[root]=path;
+  return path;
+}
+function railPathStroke(path,color,width){
+  if(!path||path.length<2) return;
+  ctx.lineCap='butt'; ctx.lineJoin='round';
+  ctx.strokeStyle=color; ctx.lineWidth=width;
+  ctx.beginPath(); ctx.moveTo(SX(path[0][0]),SY(path[0][1]));
+  if(path.length===2){ ctx.lineTo(SX(path[1][0]),SY(path[1][1])); }
+  else {
+    for(let i=1;i<path.length-1;i++){
+      const nx=(path[i][0]+path[i+1][0])/2, ny=(path[i][1]+path[i+1][1])/2;
+      ctx.quadraticCurveTo(SX(path[i][0]),SY(path[i][1]),SX(nx),SY(ny));
+    }
+    ctx.lineTo(SX(path[path.length-1][0]),SY(path[path.length-1][1]));
+  }
+  ctx.stroke();
+}
+function drawRails(){
+  if(view.s<0.35) return;
+  const net=buildRailNet();
+  for(const root in net.comps){
+    const path=railCompPath(root);
+    if(path.length>=2){
+      railPathStroke(path,'#070a0e',Math.max(3.0,view.s*1.05));
+      railPathStroke(path,'#8a93a3',Math.max(1.4,view.s*0.46));
+      continue;
+    }
+    const pieces=net.comps[root];
+    for(const p of pieces){
+      let drew=false;
+      for(const j of net.adj[p.i]){ if(j<p.i) continue; const q=net.pieces[j]; railPathStroke([[p.x,p.y],[q.x,q.y]],'#8a93a3',Math.max(1.2,view.s*0.4)); drew=true; }
+      if(!drew){ ctx.fillStyle='#8a93a3'; ctx.beginPath(); ctx.arc(SX(p.x),SY(p.y),Math.max(1.5,view.s*0.4),0,7); ctx.fill(); }
+    }
+  }
+}
+function railDetailText(e){
+  const net=buildRailNet(); const root=net.compOf[e.u];
+  if(root===undefined) return '';
+  const comp=net.comps[root]||[];
+  let h='<div class="h">整条铁路</div><div class="kv"><span>段数</span><span>'+comp.length+' 段</span><span>长度</span><span>'+(comp.length*2)+' 格</span></div>';
+  const sts=(D.ents||[]).filter(x=>x[2]===28).map(x=>({x:x[0],y:x[1],sn:x[21]||''})).filter(st=>comp.some(p=>Math.hypot(p.x-st.x,p.y-st.y)<=4));
+  if(sts.length) h+='<div class="h">沿线车站</div><table class="tbl">'+sts.map(st=>'<tr><td>'+st.sn+'</td><td>'+Math.round(st.x)+','+Math.round(st.y)+'</td></tr>').join('')+'</table>';
+  return h;
+}
+
+function drawEntities(){
+  const showIns=layers.inserter&&view.s>=4.5;
+  drawRails();
+  eachVisEnt(function(e){
+    if(e.b) return;
+    if(e.k===99&&!layers.enemy) return;
+    if(e.k===21) return;
+    if(e.k===8 && view.s<1.6) return;
+    if(e.k===16 && !showIns) return;
+    if(e.k===27) return;
+    const r=entRect(e);
+    let fill=KC[e.k]||'#828793';
+    if(e.k===8) fill='#4a5262';
+    if(e.k===16) fill='#8d8265';
+    if(e.k===99) fill='#cf4036';
+    let drewIcon=false;
+    if(layers.icons && ICON_KINDS.has(e.k)){
+      const im=entImg(e.n);
+      if(im && im.complete && im.naturalWidth){
+        const px=SX(r.x), py=SY(r.y), pw=r.w*view.s, ph=r.h*view.s;
+        if(px+pw<-4||py+ph<-4||px>W+4||py>H+4) return;
+        ctx.drawImage(im, px+0.5, py+0.5, Math.max(2,pw-1), Math.max(2,ph-1));
+        drewIcon=true;
+      }
+    }
+    if(!drewIcon) drawCellRect(r, fill, EDGE[e.k]||'#3a4150');
+    drawEntName(e, r);
+    if(e.k===28 && e.sn && view.s>=0.8){
+      const tx=SX(r.x)+r.w*view.s+4, ty=SY(r.y)+r.h*view.s/2;
+      ctx.font='11px "Microsoft YaHei",sans-serif'; ctx.textAlign='left'; ctx.textBaseline='middle';
+      ctx.fillStyle='rgba(8,10,14,0.85)'; ctx.fillText(e.sn, tx+1, ty+1);
+      ctx.fillStyle='#f0e2b0'; ctx.fillText(e.sn, tx, ty);
+      ctx.textBaseline='alphabetic';
+    }
+    // 血量受损：越红越严重（优先于状态环）
+    if(e.hp!==undefined && e.mhp && e.hp < e.mhp){
+      const lost = 1 - (e.hp / e.mhp);
+      drawCellRect(r, `rgba(255,60,60,${(0.18 + 0.45*lost).toFixed(3)})`, lost>0.4?'#ff2020':'#ff6060');
+    } else if(e.k===2||e.k===3||e.k===4||e.k===1){
+      if(BAD[e.s]) drawCellRect(r,'rgba(224,64,64,0.30)','#e04040');
+      else if(WARN[e.s]) drawCellRect(r,'rgba(224,181,46,0.25)','#e0b52e');
+    }
+  });
+}
+
+function drawGrid(){
+  const step = view.s>=5 ? 1 : (view.s>=1.2 ? 25 : 100);
+  if(view.s*step < 16) return;
+  ctx.strokeStyle = step===1 ? '#151a22' : '#181d25';
+  ctx.lineWidth=1; ctx.beginPath();
+  const x0=Math.floor(view.x/step)*step, y0=Math.floor(view.y/step)*step;
+  for(let wx=x0;;wx+=step){const x=SX(wx);if(x>W)break;if(x>=0){ctx.moveTo(x,0);ctx.lineTo(x,H);}}
+  for(let wy=y0;;wy+=step){const y=SY(wy);if(y>H)break;if(y>=0){ctx.moveTo(0,y);ctx.lineTo(W,y);}}
+  ctx.stroke();
+  if(view.s*50>=24){
+    ctx.fillStyle='#3d4452';ctx.font='11px monospace';
+    const lx0=Math.floor(view.x/50)*50, ly0=Math.floor(view.y/50)*50;
+    for(let wx=lx0;;wx+=50){const x=SX(wx);if(x>W)break;if(x>=0&&x<W-20)ctx.fillText(wx,x+2,11);}
+    for(let wy=ly0;;wy+=50){const y=SY(wy);if(y>H)break;if(y>=12&&y<H)ctx.fillText(wy,2,y-2);}
+  }
+}
+
+function buildPipes(){ /* 管道位置已在 ents 中，无需预计算 */ }
+let PIPE_MAP=null; const PIPE_GRP=new Map();
+function pipeCluster(start){
+  if(!start) return [];
+  if(PIPE_GRP.has(start)) return PIPE_GRP.get(start);
+  if(!PIPE_MAP){ PIPE_MAP=new Map(); for(const e of ents){ if(e.k===21) PIPE_MAP.set(Math.floor(e.x)+','+Math.floor(e.y), e); } }
+  const grid=PIPE_MAP;
+  const seen=new Set(), q=[start], out=[];
+  while(q.length && out.length<3000){
+    const e=q.pop();
+    const k=Math.floor(e.x)+','+Math.floor(e.y);
+    if(seen.has(k)) continue;
+    seen.add(k); out.push(e);
+    for(const d of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const nk=(Math.floor(e.x)+d[0])+','+(Math.floor(e.y)+d[1]);
+      const n=grid.get(nk);
+      if(n && !seen.has(nk)) q.push(n);
+    }
+  }
+  PIPE_GRP.set(start,out);
+  return out;
+}
+function drawPipes(){
+  if(!layers.pipe) return;
+  const cell=Math.max(view.s,1);
+  ctx.fillStyle='#4a5a6a';
+  eachVisEnt(function(e){
+    if(e.k!==21) return;
+    const x=SX(Math.floor(e.x)),y=SY(Math.floor(e.y));
+    if(x<-4||y<-4||x>W+4||y>H+4) return;
+    ctx.fillRect(x,y,cell,cell);
+  });
+}
+function drawClusterOutline(){
+  const id = hoverCluster;
+  if(id===null || id===undefined || id<0) return;
+  const c = clusters[id];
+  if(!c || !c.cells || !c.cells.length) return;
+  const cell=Math.max(view.s,1);
+  ctx.strokeStyle='#ffffff'; ctx.lineWidth=Math.max(1.5, cell*0.22);
+  let x1=1e9,y1=1e9;
+  for(const ci of c.cells){
+    const o=ores[ci];
+    if(!o) continue;
+    const px=SX(Math.floor(o.x)), py=SY(Math.floor(o.y));
+    if(px<-cell||py<-cell||px>W+cell||py>H+cell) continue;
+    ctx.strokeRect(px+1,py+1,Math.max(1,cell-2),Math.max(1,cell-2));
+    x1=Math.min(x1,o.x); y1=Math.min(y1,o.y);
+  }
+  if(x1>1e8) return;
+  ctx.fillStyle='#ffffff'; ctx.font='12px sans-serif';
+  const name=(ZH&&ZH['item-name']&&ZH['item-name'][c.n])?ZH['item-name'][c.n]:c.n;
+  ctx.fillText(name+' '+c.tiles+' 格 / '+(c.total/1e6).toFixed(2)+'M', SX(x1-0.5)+4, SY(y1-0.5)-6);
+}
+
+function drawOverlay(){
+  drawClusterOutline();
+  if(hoverPipe){
+    const cell=Math.max(view.s,1);
+    const grp=pipeCluster(hoverPipe);
+    if(grp.length){
+      ctx.strokeStyle='#ffffff'; ctx.lineWidth=Math.max(1.5, cell*0.22);
+      for(const e of grp){
+        const px=SX(Math.floor(e.x)), py=SY(Math.floor(e.y));
+        if(px<-cell||py<-cell||px>W+cell||py>H+cell) continue;
+        ctx.strokeRect(px+1,py+1,Math.max(1,cell-2),Math.max(1,cell-2));
+      }
+    }
+  }
+  if(hoverBelt && hoverBelt.ug){
+    const mate=ugPair(hoverBelt);
+    const list=mate?[hoverBelt,mate]:[hoverBelt];
+    ctx.strokeStyle='#ffffff'; ctx.lineWidth=Math.max(2,view.s*1.1);
+    for(const L of list){
+      const q=L.pts[0];
+      if(q) ctx.strokeRect(SX(q[0]+0.22),SY(q[1]+0.22),view.s*0.56,view.s*0.56);
+    }
+  }
+  if(hoverBelt && hoverBelt.pts && hoverBelt.pts.length>1){
+    ctx.beginPath();
+    const p0=hoverBelt.pts[0];
+    ctx.moveTo(SX(p0[0]+0.5),SY(p0[1]+0.5));
+    for(let i=1;i<hoverBelt.pts.length;i++) ctx.lineTo(SX(hoverBelt.pts[i][0]+0.5),SY(hoverBelt.pts[i][1]+0.5));
+    ctx.strokeStyle='#ffffff';
+    ctx.lineWidth=Math.max(2,view.s*1.3);
+    ctx.lineCap='round';
+    ctx.stroke();
+  }
+  for(const e of [hover,sel]){
+    if(e&&!e.b){
+      const r=entRect(e);
+      const px=SX(r.x),py=SY(r.y),pw=r.w*view.s,ph=r.h*view.s;
+      ctx.strokeStyle=hover===e?'#fff':'#4fb3a8';ctx.lineWidth=2;
+      ctx.strokeRect(px-2,py-2,pw+4,ph+4);
+    }
+  }
+  if(hoverRail!==null && hoverRail!==undefined){
+    try{ const path=railCompPath(hoverRail); if(path.length>=2) railPathStroke(path,'rgba(255,255,255,0.75)',Math.max(2.2,view.s*0.9)); }catch(_e){}
+  }
+}
+function drawPlayers(){
+  if(!Array.isArray(livePlayers)) return;
+  for(const p of livePlayers){
+    const x=SX(p.x), y=SY(p.y);
+    if(x<-60||y<-60||x>W+60||y>H+60) continue;
+    const on=p.name===followPlayer;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(x,y,p.online?6:4,0,Math.PI*2);
+    ctx.fillStyle=p.online?'#62c894':'#8a96a8'; ctx.fill();
+    ctx.lineWidth=on?3:1.5; ctx.strokeStyle=on?'#f2c94c':'#f4f7fb'; ctx.stroke();
+    if(on){ ctx.beginPath(); ctx.arc(x,y,11,0,Math.PI*2); ctx.strokeStyle='rgba(242,201,76,.65)'; ctx.lineWidth=1.5; ctx.stroke(); }
+    if(p.name){
+      ctx.font='12px "Segoe UI","Microsoft YaHei",sans-serif';
+      const tw=ctx.measureText(p.name).width;
+      ctx.fillStyle='rgba(8,10,14,.82)'; ctx.fillRect(x+9,y-10,tw+8,18);
+      ctx.fillStyle=p.online?'#e8f7ee':'#c0c8d4'; ctx.fillText(p.name,x+13,y+3);
+    }
+    ctx.restore();
+  }
+}
+function draw(){
+  const key=[W,H,DPR,view.x,view.y,view.s,layers.ore?1:0,layers.belt?1:0,layers.pipe?1:0,layers.inserter?1:0,layers.enemy?1:0,layers.terrain?1:0,layers.icons?1:0].join('|');
+  if(key!==cacheKey){
+    const ow=Math.round(W*DPR), oh=Math.round(H*DPR);
+    if(off.width!==ow||off.height!==oh){ off.width=ow; off.height=oh; }
+    octx.setTransform(DPR,0,0,DPR,0,0);
+    octx.fillStyle='#0a0c10'; octx.fillRect(0,0,W,H);
+    const main=ctx; ctx=octx;
+    drawGrid();drawTerrain();drawOres();drawPipes();drawBelts();drawEntities();drawCliffs();
+    ctx=main;
+    cacheKey=key;
+  }
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.clearRect(0,0,W,H);
+  ctx.drawImage(off,0,0,off.width,off.height,0,0,W,H);
+  drawOverlay();
+  drawPlayers();
+}
+
+function segDist(px,py,x1,y1,x2,y2){
+  const dx=x2-x1,dy=y2-y1;
+  if(!dx&&!dy) return Math.hypot(px-x1,py-y1);
+  let t=((px-x1)*dx+(py-y1)*dy)/(dx*dx+dy*dy);
+  t=Math.max(0,Math.min(1,t));
+  return Math.hypot(px-(x1+t*dx),py-(y1+t*dy));
+}
+
+function ugPair(L){
+  if(!L || !L.ug) return null;
+  const p0=L.pts[0];
+  const DIRS2=[[0,-1],[1,0],[0,1],[-1,0]];
+  const d=L.d||0;
+  const [dx,dy]=DIRS2[d]||[0,-1];
+  let best=null,bd=9;
+  for(const M of beltLines){
+    if(M===L || !M.ug) continue;
+    // 方向必须一致（进->出 同向）
+    if((M.d||0)!==d) continue;
+    // 类型必须相反：input ↔ output
+    if(M.ugt===L.ugt) continue;
+    const q=M.pts[0];
+    const ax=q[0]-p0[0], ay=q[1]-p0[1];
+    // 沿朝向的距离（正反都允许，双向配对）
+    const along = Math.abs(ax*dx + ay*dy);
+    if(along<2 || along>9) continue;
+    // 横向偏移要小
+    const perp = Math.abs(ax*(-dy) + ay*dx);
+    if(perp>0.7) continue;
+    const dist=Math.hypot(ax,ay);
+    if(dist<bd){ bd=dist; best=M; }
+  }
+  return best;
+}
+
+function pickBelt(px,py){
+  let best=null,bd=Math.max(10,view.s*0.8);
+  for(const L of beltLines){
+    if(!L.pts||!L.pts.length) continue;
+    if(L.pts.length===1){
+      const p0=L.pts[0];
+      const d=Math.hypot(SX(p0[0]+0.5)-px, SY(p0[1]+0.5)-py);
+      if(d<bd){ bd=d; best=L; }
+      continue;
+    }
+    for(let i=0;i<L.pts.length-1;i++){
+      const a=L.pts[i],b=L.pts[i+1];
+      const d=segDist(px,py,SX(a[0]+0.5),SY(a[1]+0.5),SX(b[0]+0.5),SY(b[1]+0.5));
+      if(d<bd){bd=d;best=L;}
+    }
+  }
+  return best;
+}
+function pickPipe(px,py){
+  const wx=view.x+px/view.s, wy=view.y+py/view.s;
+  const cx=Math.floor(wx/BK), cy=Math.floor(wy/BK);
+  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+    const arr=entBuckets.get((cx+dx)+','+(cy+dy)); if(!arr) continue;
+    for(const e of arr){
+      if(e.k!==21) continue;
+      if(Math.abs(e.x-wx)<=1.5 && Math.abs(e.y-wy)<=1.5) return e;
+    }
+  }
+  return null;
+}
+function pickOre(wx,wy){
+  const cx=Math.floor(wx), cy=Math.floor(wy);
+  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+    const idx=oreAt.get((cx+dx)+','+(cy+dy));
+    if(idx!==undefined && Math.abs(ores[idx].x-wx)<=0.7 && Math.abs(ores[idx].y-wy)<=0.7) return idx;
+  }
+  return -1;
+}
+function pick(px,py){
+  const wx=view.x+px/view.s, wy=view.y+py/view.s;
+  let best=null,bestArea=1e9;
+  const cx=Math.floor(wx/BK), cy=Math.floor(wy/BK);
+  for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+    const arr=entBuckets.get((cx+dx)+','+(cy+dy)); if(!arr) continue;
+    for(const e of arr){
+      if(e.b||e.k===21) continue;
+      if(e.k===99&&!layers.enemy) continue;
+      if(e.k===8 && view.s<1.6) continue;
+      if(e.k===16 && !(layers.inserter&&view.s>=4.5)) continue;
+      const r=entRect(e);
+      if(wx>=r.x-0.6 && wx<=r.x+r.w+0.6 && wy>=r.y-0.6 && wy<=r.y+r.h+0.6){
+        const area=r.w*r.h;
+        if(area<bestArea){ bestArea=area; best=e; }
+      }
+    }
+  }
+  if(layers.pipe){
+    const pl=pickPipe(px,py);
+    if(pl) return {pipe:pl};
+  }
+  if(best) return {e:best};
+  if(layers.belt){ const bl=pickBelt(px,py); if(bl) return {belt:bl}; }
+  if(layers.ore){ const oi=pickOre(wx,wy); if(oi>=0) return {ore:ores[oi], cluster:oreToCluster[oi]}; }
+  return null;
+}
+cv.addEventListener('mousemove',ev=>{
+  if(dragging)return;
+  const r=cv.getBoundingClientRect();
+  const hit=pick(ev.clientX-r.left,ev.clientY-r.top);
+  const hE=hit&&hit.e?hit.e:null, hB=hit&&hit.belt?hit.belt:null, hP=hit&&hit.pipe?hit.pipe:null;
+  try{ const dp=document.getElementById('f-pick'); if(dp){ dp.textContent = hit ? (hit.e?'E:'+hit.e.n : hit.pipe?'P:'+hit.pipe.n : hit.belt?'B' : hit.ore?'O':'?') : 'null'; } }catch(_e){}
+  const hC=hit&&hit.cluster!==undefined?hit.cluster:null;
+  const hR=(hit&&hit.e&&hit.e.k===27)?buildRailNet().compOf[hit.e.u]:null;
+  if(hE!==hover||hB!==hoverBelt||hP!==hoverPipe||hC!==hoverCluster||hR!==hoverRail){hover=hE;hoverBelt=hB;hoverPipe=hP;hoverCluster=hC;hoverRail=hR;scheduleDraw();}
+  if(hit){
+    tip.style.display='block';
+    tip.style.left=Math.min(ev.clientX+16,window.innerWidth-340)+'px';
+    tip.style.top=(ev.clientY+16)+'px';
+    const tipKey = hit.e ? 'e'+hit.e.u : hit.pipe ? 'p'+hit.pipe.u : hit.belt ? 'b'+(hit.belt.pts[0]||['',''])+'|'+hit.belt.n : hit.ore ? 'o'+hit.ore.x+','+hit.ore.y : 'x';
+    if(tipKey===lastTipKey) return;
+    lastTipKey=tipKey;
+    if(hit.ore){
+      const cl=clusters[hit.cluster];
+      tip.innerHTML='<b>'+zh(hit.ore.n)+'</b><br><em>整片矿区 · '+cl.tiles+' 格 · '+(cl.total/1e6).toFixed(2)+'M</em><br><em>单格剩余 '+hit.ore.a+'</em>';
+    } else if(hit.belt){
+      const agg={}; for(const it of hit.belt.items){ agg[it[1]]=(agg[it[1]]||0)+it[2]; }
+      const top=Object.entries(agg).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([n,c])=>zh(n)+' '+c).join(' · ');
+      tip.innerHTML='<b>'+zh(hit.belt.n)+'</b><br><em>整条 · '+hit.belt.pts.length+' 格</em>'+(top?'<br><em>'+top+'</em>':'');
+    } else if(hit.pipe){
+      const top=(hit.pipe.fl||[]).map(function(q){return zh(q[0])+' '+Math.round(q[1]);}).join(' / ');
+      tip.innerHTML='<b>管道</b><br><em>整条 · '+pipeCluster(hit.pipe).length+' 格</em>'+(top?'<br><em>'+top+'</em>':'<br><em>空</em>');
+    } else {
+      const e=hit.e; const m=(D.entity_meta||{})[e.n]||{};
+      const title=(e.k===28 && e.sn) ? e.sn : (m.zh||zh(e.n));
+      let s='<b>'+title+'</b><br><em>'+(m.cls||KIND[e.k]||e.ty)+' · '+e.x.toFixed(0)+','+e.y.toFixed(0)+'</em>';
+      if(e.k===27){ try{ const net=buildRailNet(); const root=net.compOf[e.u]; if(root!==undefined) s+='<br><em>整条铁路 · '+net.comps[root].length+' 段</em>'; }catch(_e){} }
+      if(m.desc) s+='<br><em style="color:#6a7080">'+m.desc+'</em>';
+      if(e.s) s+='<br><em>'+stZh(e.s)+'</em>';
+      if(e.inv) s+='<br><em>库存 '+e.inv[1]+'/'+e.inv[0]+' 格</em>';
+      if(e.fl) s+='<br><em>'+e.fl.map(function(q){return zh(q[0])+' '+fmt(q[1]);}).join(' / ')+'</em>';
+      if(e.pg!==undefined && e.pg!==null) s+='<br><em>进度 '+Math.round(e.pg*100)+'%</em>';
+      tip.innerHTML=s;
+    }
+  } else { tip.style.display='none'; lastTipKey=''; }
+});
+cv.addEventListener('mouseleave',()=>{tip.style.display='none';lastTipKey='';hover=null;hoverBelt=null;hoverPipe=null;hoverCluster=null;hoverRail=null;draw();});
+
+let dragging=false,lastX=0,lastY=0,moved=0;
+cv.addEventListener('mousedown',ev=>{dragging=true;moved=0;lastX=ev.clientX;lastY=ev.clientY;cv.classList.add('dragging');});
+window.addEventListener('mouseup',()=>{dragging=false;cv.classList.remove('dragging');});
+cv.addEventListener('mousemove',ev=>{
+  if(!dragging)return;
+  const dx=ev.clientX-lastX,dy=ev.clientY-lastY;
+  moved+=Math.abs(dx)+Math.abs(dy);lastX=ev.clientX;lastY=ev.clientY;
+  view.x-=dx/view.s;view.y-=dy/view.s;
+  if(followPlayer && moved>2){ followPlayer=null; renderPlayers(); }
+  scheduleDraw();upd();
+});
+cv.addEventListener('wheel',ev=>{
+  ev.preventDefault();
+  const r=cv.getBoundingClientRect(),mx=ev.clientX-r.left,my=ev.clientY-r.top;
+  const wx=view.x+mx/view.s,wy=view.y+my/view.s;
+  view.s=Math.max(0.2,Math.min(90,view.s*(ev.deltaY<0?1.2:1/1.2)));
+  view.x=wx-mx/view.s;view.y=wy-my/view.s;
+  if(followPlayer){ const fp=livePlayers.find(p=>p.name===followPlayer); if(fp) centerOn(fp.x,fp.y); }
+  draw();upd();
+},{passive:false});
+cv.addEventListener('click',ev=>{
+  if(moved>4)return;
+  const r=cv.getBoundingClientRect();
+  const hit=pick(ev.clientX-r.left,ev.clientY-r.top);
+  sel=hit&&hit.e?hit.e:null;draw();
+  if(hit&&hit.cluster!==undefined&&!hit.e&&!hit.belt&&!hit.pipe) renderCluster(hit.cluster);
+  else if(hit&&hit.belt) renderBelt(hit.belt);
+  else if(hit&&hit.pipe) renderPipe(hit.pipe);
+  else if(hit) renderDetail(hit);
+  else renderDetail(null);
+});
+
+document.querySelectorAll('.grp button[data-v]').forEach(b=>{
+  b.onclick=()=>{ document.querySelectorAll('.grp button[data-v]').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+    if(followPlayer){ followPlayer=null; renderPlayers(); }
+    fit(b.dataset.v==='all'?B_ALL:b.dataset.v==='mine'?B_MINE:B_BASE);draw(); };
+});
+document.querySelectorAll('.grp button[data-layer]').forEach(b=>{
+  b.onclick=()=>{ layers[b.dataset.layer]=!layers[b.dataset.layer]; b.classList.toggle('on',layers[b.dataset.layer]); draw(); };
+});
+document.querySelectorAll('.tabs button').forEach(b=>{ b.onclick=()=>setTab(b.dataset.tab); });
+function setTab(t){
+  tab=t;
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));
+  if(t==='stats') refreshDetail();
+  if(t==='stats') renderStats();
+}
+
+const ITEMCOL={};
+function itemColor(n){ if(!ITEMCOL[n]) ITEMCOL[n]='#'+((hash(n)%0xbbbbbb)+0x222222).toString(16).padStart(6,'0'); return ITEMCOL[n]; }
+function slotGrid(inv,cap){
+  if(!inv) return '';
+  const total=inv[0],filled=inv[1],list=Array.isArray(inv[2])?inv[2]:[];
+  const map={}; for(const [i,name,cnt] of list) map[i]=[name,cnt];
+  const show=Math.min(total,cap||60);
+  let h='<div class="slots">';
+  for(let i=1;i<=show;i++){
+    const it=map[i];
+    if(it){ const c=itemColor(it[0]); h+=`<div class="slot on" title="${zh(it[0])} × ${it[1]}" style="background:${c}22;border-color:${c}"><img src="/icon/item/${it[0]}.png?v=2" style="width:78%;height:78%;object-fit:contain;pointer-events:none" onerror="this.style.display='none'"><span class="cnt">${it[1]}</span></div>`; }
+    else h+='<div class="slot"></div>';
+  }
+  h+='</div>';
+  if(total>show) h+=`<div style="font-size:11px;color:#8b93a5">… 还有 ${total-show} 格未显示</div>`;
+  return h;
+}
+
+function renderCluster(id){
+  const c=clusters[id];
+  const p=document.getElementById('pane');
+  p.innerHTML=`<div class="name">${zh(c.n)} 矿区</div>
+    <div class="sub">连通矿脉 · ${c.tiles} 格</div>
+    <div class="kv"><span>总剩余</span><span>${(c.total/1e6).toFixed(2)}M</span><span>平均</span><span>${Math.round(c.total/c.tiles)} / 格</span>
+    <span>状态</span><span>${c.total<50000?'即将枯竭':c.total<500000?'偏低':'正常'}</span></div>
+    <div class="bar"><i style="width:${Math.min(100,Math.round(c.total/1e6*6))}%"></i></div>
+        <div class="alarm"><div class="t"><span>矿区告警</span><span>${authed?'可保存':'需登录'}</span></div>
+    <label><input type="checkbox" id="r_en" ${(ruleFor(x=>x.type==='ore'&&x.name===c.n)||{}).enabled?'checked':''}> 总剩余低于 <input type="number" id="r_pct" value="${(ruleFor(x=>x.type==='ore'&&x.name===c.n)||{}).pct||20}"> % 报警</label>
+    <div class="row">最多 <input type="number" id="r_max" value="${(ruleFor(x=>x.type==='ore'&&x.name===c.n)||{}).max||3}"> 次 · 间隔 <input type="number" id="r_int" value="${Math.round(((ruleFor(x=>x.type==='ore'&&x.name===c.n)||{}).interval||3600)/60)}"> 分</div>
+    <div class="hint">按整片矿区总量相对首次基线计算</div>
+    <button onclick="saveOreRule('${c.n}')">保存规则</button></div>`;
+}
+
+function renderBelt(L){
+  const p=document.getElementById('pane');
+  const agg={}; for(const it of L.items) agg[it[1]]=(agg[it[1]]||0)+it[2];
+  const rows=Object.entries(agg).sort((a,b)=>b[1]-a[1]).map(([n,c])=>`<tr><td>${zh(n)}</td><td>${c}</td></tr>`).join('');
+  p.innerHTML=`<div class="name">${zh(L.n)}</div>
+    <div class="sub">整条 · ${L.pts.length} 格${L.ug?' · 地下段':''}${L.sp?' · 分流器':''}</div>
+    <div class="kv"><span>起点</span><span>${L.pts[0][0]}, ${L.pts[0][1]}</span><span>方向</span><span>${['北','东','南','西'][L.d]||'-'}</span></div>
+    <div class="h">线上货物 <span style="color:#8b93a5;font-weight:400">${Object.values(agg).reduce((a,b)=>a+b,0)} 件</span></div>
+    <table class="tbl">${rows||'<tr><td colspan=2 style="color:#8b93a5">空载</td></tr>'}</table>
+    <div class="alarm"><div class="t"><span>告警设置</span><span>需登录</span></div>
+    <label><input type="checkbox"> 堵塞超过 <input type="number" value="5"> 分钟报警</label>
+    <button onclick="alert('原型：登录后可保存')">保存规则</button></div>`;
+}
+
+function renderPipe(L){
+  const p=document.getElementById('pane');
+  const rows=Object.entries(L.fluids).map(([n,c])=>`<tr><td>${zh(n)}</td><td>${Math.round(c)}</td></tr>`).join('');
+  p.innerHTML=`<div class="name">管道</div>
+    <div class="sub">整条 · ${L.pts.length} 格</div>
+    <div class="h">管内液体</div>
+    <table class="tbl">${rows||'<tr><td colspan=2 style="color:#8b93a5">空管</td></tr>'}</table>
+    <div class="alarm"><div class="t"><span>告警设置</span><span>需登录</span></div>
+    <label><input type="checkbox"> 液位低于 <input type="number" value="20"> % 报警</label>
+    <button onclick="alert('原型：登录后可保存')">保存规则</button></div>`;
+}
+
+function renderDetail(hit){
+  const p=document.getElementById('pane');
+  if(!hit){ p.innerHTML='<div class="empty">点击地图上的<b>容器 / 机器 / 矿脉 / 传送带</b><br>容器可看逐格内容与剩余空间</div>'; return; }
+  if(hit.ore){ renderCluster(hit.cluster); return; }
+  if(hit.pipe){
+    const pe=hit.pipe;
+    let body='';
+    if(pe.fl){
+      body='<div class="h">液体内容</div><table class="tbl">' +
+        pe.fl.map(function(q){ return '<tr><td>'+zh(q[0])+'</td><td class="mono">'+fmt(q[1])+'</td></tr>'; }).join('') +
+        '</table>';
+    } else { body='<div class="empty" style="padding:8px">空管道</div>'; }
+    p.innerHTML='<div class="name">'+zh(pe.n)+'</div>'+
+      '<div class="sub">管道 · '+Math.round(pe.x)+', '+Math.round(pe.y)+'</div>'+body;
+    return;
+  }
+  const e=hit.e;
+  const stTxt=stZh(e.s);
+  const stCol=BAD[e.s]?'#e06060':WARN[e.s]?'#e0b52e':'#5fbf8f';
+  let body='';
+  if(e.k===1||e.k===2){
+    const inv=e.inv;
+    if(inv){
+      body+=`<div class="h">逐格内容 <span style="color:#8b93a5;font-weight:400">${inv[1]}/${inv[0]} 格已用</span></div>`;
+      body+=slotGrid(inv,60);
+      body+=`<div class="kv" style="margin-top:5px"><span>剩余空位</span><span>${inv[0]-inv[1]} 格</span></div>`;
+    }
+  }
+  if(e.k===3||e.k===4){
+    if(e.r) body+=`<div class="kv" style="margin-top:2px"><span>产物</span><span>${zh(e.r)}</span></div>`;
+    if(e.ii) body+='<div class="h">输入</div>'+slotGrid(e.ii,30);
+    if(e.oo) body+='<div class="h">输出</div>'+slotGrid(e.oo,30);
+    if(e.ff) body+='<div class="h">燃料</div>'+slotGrid(e.ff,10);
+  }
+  if(e.k===14 && e.fl){
+    body += '<div class="h">液体内容</div><table class="tbl">' +
+      e.fl.map(function(p){ return '<tr><td>' + zh(p[0]) + '</td><td class="mono">' + fmt(p[1]) + '</td></tr>'; }).join('') +
+      '</table>';
+  }
+  if(e.k===27) body+=railDetailText(e);
+  let cfg='';
+  if(e.k===1){
+    const r=ruleFor(x=>x.type==='container'&&String(x.unit)===String(e.u))||{pct:20,max:3,interval:1800,enabled:false};
+    cfg=`<label><input type="checkbox" id="r_en" ${r.enabled?'checked':''}> 装载率低于 <input type="number" id="r_pct" value="${r.pct}"> % 报警</label>
+      <div class="row">最多 <input type="number" id="r_max" value="${r.max}"> 次 · 间隔 <input type="number" id="r_int" value="${Math.round((r.interval||1800)/60)}"> 分</div>
+      <div class="hint">按已用格数 / 总格数计算</div>
+      <button onclick="saveContainerRule(${e.u})">保存规则</button>`;
+  } else if(e.k===2||e.k===3||e.k===4){
+    const types = e.k===2?['mining-drill']:(e.k===4?['furnace']:['assembling-machine']);
+    const label = e.k===2?'采矿机':(e.k===4?'熔炉':'组装机');
+    const r=ruleFor(x=>x.type==='machine_stopped'&&(x.types||[]).join()===types.join())||{minutes:10,max:3,interval:1800,enabled:false};
+    cfg=`<label><input type="checkbox" id="r_en" ${r.enabled?'checked':''}> 连续停止超过 <input type="number" id="r_mins" value="${r.minutes}"> 分钟报警</label>
+      <div class="row">最多 <input type="number" id="r_max" value="${r.max}"> 次 · 间隔 <input type="number" id="r_int" value="${Math.round((r.interval||1800)/60)}"> 分</div>
+      <div class="hint">按类型（${label}）统一设置，连续停止才计时</div>
+      <button onclick='saveMachineRule(${JSON.stringify(types)},"${label}")'>保存规则</button>`;
+  } else cfg=`<label><input type="checkbox"> 启用告警</label><div class="hint">该类型暂不支持</div>`;
+  const nmTitle=(e.k===28 && e.sn) ? e.sn : zh(e.n);
+  p.innerHTML=`<div class="name">${entIcon(e.n)}${nmTitle}</div>
+    <div class="sub">${KIND[e.k]||e.ty} · ${e.x.toFixed(0)}, ${e.y.toFixed(0)}${e.u?' · #'+e.u:''}</div>
+    <div class="kv"><span>状态</span><span style="color:${stCol}">${stTxt}</span>${e.r?'<span>配方</span><span>'+zh(e.r)+'</span>':''}
+      ${(e.hp!==undefined&&e.mhp)?`<span>血量</span><span class="${e.hp<e.mhp?'neg':''}">${e.hp} / ${e.mhp}</span>`:''}
+      ${e.bb?`<span>占地</span><span>${Math.round((e.bb[2]-e.bb[0])*100)/100} × ${Math.round((e.bb[3]-e.bb[1])*100)/100} 格</span>`:''}</div>
+    ${body}
+    <div class="alarm"><div class="t"><span>告警设置</span><span>${authed?'可保存':'需登录'}</span></div>${cfg}</div>`;
+}
+
+function fmtW(w){ return w>=1e6?(w/1e6).toFixed(2)+' MW':(w/1e3).toFixed(0)+' kW'; }
+
+// ---- chart (real history) ----
+let chartRange='1d';
+let HIST=[];
+const RANGE_SEC={'5m':300,'1h':3600,'1d':86400,'7d':604800};
+async function loadHistory(force){
+  if(!force && HIST.length) return HIST;
+  try{
+    const limit = chartRange==='7d'?20000:(chartRange==='1d'?3000:600);
+    HIST = await fetch('/api/history?limit='+limit).then(r=>r.json());
+    if(!Array.isArray(HIST)) HIST=[];
+  }catch(e){ HIST=[]; }
+  return HIST;
+}
+function series(range){
+  const cut = Date.now()/1000 - RANGE_SEC[range];
+  return HIST.filter(h=>h && h.t >= cut);
+}
+function drawChart(){
+  const c=document.getElementById('chart');
+  if(!c) return;
+  const r=c.getBoundingClientRect();
+  if(r.width<10){ return; }
+  c.width=r.width*2; c.height=r.height*2;
+  const g=c.getContext('2d');
+  g.setTransform(2,0,0,2,0,0);
+  const w=r.width,h=r.height,pad=26;
+  g.clearRect(0,0,w,h);
+
+  const pts=series(chartRange);
+  if(pts.length<2){
+    g.fillStyle='#8b93a5'; g.font='11px sans-serif';
+    g.fillText(pts.length? '数据点太少（' + pts.length + ' 个），再等几分钟' : '暂无历史数据', pad, h/2);
+    return;
+  }
+
+  // series
+  const pw = pts.map(p=>(p.pw||0)/1e6);
+  const ore = pts.map(p=>{ let s=0; for(const k in (p.ores||{})) s+=p.ores[k]; return s/1e6; });
+  const t0=pts[0].t, t1=pts[pts.length-1].t, span=Math.max(1,t1-t0);
+
+  const yMaxPw=Math.max(0.5,Math.max(...pw)*1.15);
+  const yMaxOre=Math.max(0.5,Math.max(...ore)*1.15);
+
+  // grid
+  g.strokeStyle='#232a35'; g.lineWidth=1;
+  for(let i=0;i<=3;i++){
+    const y=pad+(h-pad*1.6)*i/3;
+    g.beginPath(); g.moveTo(pad,y); g.lineTo(w-6,y); g.stroke();
+  }
+
+  // power line
+  g.beginPath();
+  for(let i=0;i<pw.length;i++){
+    const x=pad+(w-pad-6)*(pts[i].t-t0)/span;
+    const y=pad+(h-pad*1.6)*(1-pw[i]/yMaxPw);
+    i?g.lineTo(x,y):g.moveTo(x,y);
+  }
+  g.strokeStyle='#4fb3a8'; g.lineWidth=1.8; g.stroke();
+
+  // ore line (dashed, own scale)
+  g.beginPath();
+  for(let i=0;i<ore.length;i++){
+    const x=pad+(w-pad-6)*(pts[i].t-t0)/span;
+    const y=pad+(h-pad*1.6)*(1-ore[i]/yMaxOre);
+    i?g.lineTo(x,y):g.moveTo(x,y);
+  }
+  g.strokeStyle='#e0b52e'; g.lineWidth=1.5; g.setLineDash([5,3]); g.stroke(); g.setLineDash([]);
+
+  // labels
+  g.fillStyle='#8b93a5'; g.font='10px monospace';
+  g.fillText(yMaxPw.toFixed(1)+'MW',2,pad+4);
+  g.fillText('0',2,h-pad*0.6);
+  g.fillStyle='#4fb3a8'; g.fillText('电力',pad+4,pad+4);
+  g.fillStyle='#e0b52e'; g.fillText('矿量 '+yMaxOre.toFixed(1)+'M',pad+4,pad+16);
+
+  // time axis
+  const d=new Date(t0*1000), d2=new Date(t1*1000);
+  const fmt=x=>x.getHours().toString().padStart(2,'0')+':'+x.getMinutes().toString().padStart(2,'0');
+  g.fillStyle='#5a6270'; g.font='10px monospace';
+  g.fillText(fmt(d),pad,h-4); g.fillText(fmt(d2),w-40,h-4);
+}
+
+async function renderStats(){
+  const p=document.getElementById('pane');
+  const S=D.stats, ores=S.ores, inv=S.inv_all||S.inv;
+  const cap=D.cap.total, act=D.actual.consumed;
+  const capRows=Object.entries(D.cap.by).sort((a,b)=>b[1]-a[1]).map(([n,w])=>`<tr><td>${zh(n)}</td><td>${fmtW(w)}</td></tr>`).join('');
+  const oreRows=Object.entries(ores).sort((a,b)=>b[1].total-a[1].total).map(([n,v])=>
+    `<tr><td>${zh(n)}</td><td>${v.tiles} 格 · ${(v.total/1e6).toFixed(2)}M</td></tr>`).join('');
+  const invRows=Object.entries(inv).slice(0,10).map(([n,c])=>`<tr><td>${zh(n)}</td><td>${c>=1000?(c/1000).toFixed(1)+'k':c}</td></tr>`).join('');
+  const tankRows=(S.tanks||[]).map(t=>`<tr><td>${zh(t.fluid)} <span style="color:#6a7080">@${Math.round(t.x)},${Math.round(t.y)}</span></td><td class="mono">${fmt(t.amount)}</td></tr>`).join('')
+    || '<tr><td colspan="2" style="color:#8b93a5">无储液罐</td></tr>';
+  p.innerHTML=`
+    <div class="h">电力</div>
+    <div class="kv"><span>实际输出</span><span>${fmtW(act)}</span><span>装机容量</span><span>${fmtW(cap)}</span>
+    <span>负载率</span><span>${Math.round(act/cap*100)}%</span><span>状态</span><span style="color:#5fbf8f">充足</span></div>
+    <div class="bar"><i style="width:${Math.min(100,Math.round(act/cap*100))}%"></i></div>
+    <div class="h">趋势 <span style="float:right;font-size:11px;color:#8b93a5">${chartRange}</span></div>
+    <div class="grp" style="margin-bottom:4px">
+      <button data-range="5m">5分</button><button data-range="1h">1时</button><button data-range="1d" class="on">1天</button><button data-range="7d">7天</button>
+    </div>
+    <div class="hint" style="font-size:11px;color:#8b93a5">实线=电力 · 虚线=矿量</div>
+    <canvas id="chart"></canvas>
+    <div class="h">装机来源</div><table class="tbl">${capRows}</table>
+    <div class="h">矿脉剩余</div><table class="tbl">${oreRows}</table>
+    <div class="h">全局库存 Top 10</div><table class="tbl">${invRows}</table>
+    <div class="h">液体储存（储罐）</div><table class="tbl">${tankRows}</table>`;
+  p.querySelectorAll('.grp button[data-range]').forEach(b=>{
+    b.onclick=async()=>{ chartRange=b.dataset.range; p.querySelectorAll('.grp button[data-range]').forEach(x=>x.classList.remove('on')); b.classList.add('on'); await loadHistory(); drawChart(); };
+  });
+  await loadHistory(); drawChart();
+}
+
+
+// ---- live reader refresh + players / follow ----
+let livePlayers=[], followPlayer=null, liveBusy=false;
+function escHtml(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function centerOn(x,y){ view.x=x-(W/view.s)/2; view.y=y-(H/view.s)/2; upd(); scheduleDraw(); }
+function focusPlayer(p){
+  if(!p) return;
+  centerOn(p.x,p.y);
+  followPlayer=p.name;
+  renderPlayers();
+  draw(); upd();
+}
+function renderPlayers(){
+  const el=document.getElementById('players'); if(!el) return;
+  const arr=(livePlayers||[]).slice().sort(function(a,b){return (b.online?1:0)-(a.online?1:0)||String(a.name).localeCompare(String(b.name));});
+  let h='<div class="ph"><span>玩家列表</span><span>'+arr.filter(p=>p.online).length+'/'+arr.length+'</span></div>';
+  if(!arr.length) h+='<div style="color:var(--dim);font-size:11px;padding:3px 5px">暂无玩家</div>';
+  for(const p of arr){
+    const on=p.name===followPlayer;
+    h+='<div class="pl'+(on?' on':'')+'" data-plname="'+escHtml(p.name)+'"><span class="dot'+(p.online?' on':'')+'"></span><span class="pn">'+escHtml(p.name)+'</span><span class="po">'+(p.online?'在线':'离线')+'</span></div>';
+  }
+  el.innerHTML=h;
+  el.querySelectorAll('[data-plname]').forEach(function(b){ b.onclick=function(){ focusPlayer(livePlayers.find(p=>p.name===b.dataset.plname)); }; });
+}
+function applyLive(L){
+  if(!L||!L.ok) return;
+  if(Array.isArray(L.ores)){
+    D.ores=L.ores;
+    ores=L.ores.map(o=>({x:o[0],y:o[1],n:o[2],a:o[3]}));
+    rebuildOreBuckets();
+    clusters=[]; oreToCluster=new Int32Array(ores.length).fill(-1); buildClusters();
+    const so=document.getElementById('s-ore'); if(so) so.textContent=ores.length;
+    hoverCluster=null; pinnedCluster=null;
+  }
+  if(Array.isArray(L.ents)){
+    D.ents=L.ents;
+    ents=L.ents.map(rowToEnt);
+    rebuildEntBuckets();
+    railNet=null; PIPE_MAP=null; PIPE_GRP.clear();
+    beltLines=buildBelts();
+    try{pipeLines=buildPipes();}catch(e){}
+    if(sel){ const u=sel.u; sel=ents.find(e=>e.u===u)||null; renderDetail(sel?{e:sel}:null); }
+    hover=null; hoverBelt=null; hoverPipe=null; hoverCluster=null; hoverRail=null;
+  }
+  if(Array.isArray(L.ents)){ const se=document.getElementById('s-ent'); if(se) se.textContent=ents.length; }
+  if(L.terrain && (L.terrain.water_b64 || L.terrain.water)){
+    TERRAIN=L.terrain; FINE=null; buildTerrainData();
+  }
+  if(Array.isArray(L.players)){
+    livePlayers=L.players.map(function(p){ return {name:String(p.name||''), x:Number(p.x)||0, y:Number(p.y)||0, online:!!p.online, admin:!!p.admin}; });
+  }
+  if(L.cap && L.cap.total){
+    D.cap=L.cap;
+    const sc=document.getElementById('s-cap'); if(sc) sc.textContent=(D.cap.total/1e6).toFixed(2)+'MW';
+  }
+  if(L.actual){
+    D.actual=L.actual;
+    const sp=document.getElementById('s-pw'); if(sp) sp.textContent=(D.actual.consumed/1e6).toFixed(2)+'MW';
+  }
+  if(followPlayer){
+    const fp=livePlayers.find(p=>p.name===followPlayer);
+    if(fp){ if(fp.online) centerOn(fp.x,fp.y); } else { followPlayer=null; }
+  }
+  renderPlayers();
+  const lf=document.getElementById('f-live'); if(lf) lf.textContent='刷新 '+new Date().toLocaleTimeString();
+  scheduleDraw(); upd();
+}
+async function refreshDetail(){
+  try{
+    const d=await fetch('/api/detail',{cache:'no-store'}).then(r=>r.json());
+    if(d && typeof d==='object'){
+      for(const k of ['stats','research','machines','stop_reasons','actual','cap','flow','players','generated']){
+        if(d[k]!==undefined) D[k]=d[k];
+      }
+      if(D.actual && typeof D.actual.consumed==='number'){ const sp=document.getElementById('s-pw'); if(sp) sp.textContent=(D.actual.consumed/1e6).toFixed(2)+'MW'; }
+      if(D.cap && typeof D.cap.total==='number'){ const sc=document.getElementById('s-cap'); if(sc) sc.textContent=(D.cap.total/1e6).toFixed(2)+'MW'; }
+      if(tab==='stats') renderStats();
+    }
+  }catch(e){}
+}
+async function refreshLive(){
+  if(liveBusy) return;
+  liveBusy=true;
+  try{
+    const si=(document.getElementById('surface')||{}).value||'1';
+    const r=await fetch('/api/live?surface='+encodeURIComponent(si),{cache:'no-store'});
+    const L=await r.json();
+    applyLive(L);
+  }catch(e){}
+  finally{ liveBusy=false; }
+}
+// init
+document.getElementById('s-ent').textContent=ents.length;
+document.getElementById('s-ore').textContent=ores.length;
+document.getElementById('s-pw').textContent=(D.actual.consumed/1e6).toFixed(2)+'MW';
+document.getElementById('s-cap').textContent=(D.cap.total/1e6).toFixed(2)+'MW';
+const selEl=document.getElementById('surface');
+const slist=(D.surface_list&&D.surface_list.length)?D.surface_list:(D.surfaces||[]).map((n,idx)=>({i:idx+1,n:n}));
+slist.forEach(s=>{const o=document.createElement('option');o.value=String(s.i);o.textContent=s.n+(s.platform?'（平台）':'');selEl.appendChild(o);});
+selEl.value=String(D.surface_current||1);
+selEl.onchange=()=>{ const q=new URLSearchParams(location.search); q.set('surface', selEl.value); location.search=q.toString(); };
+buildTerrainData();
+window.addEventListener('resize',resize);
+resize();
+beltLines=buildBelts();
+pipeLines=buildPipes();
+fit(B_BASE);
+view.s=Math.min(7,view.s*1.5);
+view.x+=(W/view.s)*0.05; view.y+=(H/view.s)*0.05;
+upd();
+draw();
+draw();
+renderDetail(null);
+livePlayers=((D.players||[]).map(function(p){return {name:p.name,x:p.x,y:p.y,online:!!p.online,admin:!!p.admin};}));
+renderPlayers();
+refreshLive();
+refreshDetail();
+setInterval(refreshLive,5000);
+setInterval(refreshDetail,20000);
+
+// ---- auth ----
+async function refreshAuth(){
+  try{ const r=await fetch('/api/session'); const d=await r.json(); authed=!!d.authed; }catch(e){ authed=false; }
+  const b=document.getElementById('authBtn');
+  b.textContent = authed ? '已登录 · 改密码' : '登录';
+  b.style.background = authed ? '#233042' : '#1d232e';
+  b.style.borderColor = authed ? '#36506a' : 'var(--line)';
+}
+document.getElementById('authBtn').onclick=async()=>{
+  if(authed){
+    const np=prompt('设置新密码（至少 6 位）');
+    if(!np) return;
+    const r=await fetch('/api/password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pwd:np})});
+    const d=await r.json();
+    alert(d.ok?'密码已修改':(d.error||'修改失败'));
+    return;
+  }
+  const pw=prompt('输入密码');
+  if(!pw) return;
+  const r=await fetch('/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pwd:pw})});
+  const d=await r.json();
+  if(d.ok){ await refreshAuth();
+loadRules(); alert('登录成功'); }
+  else alert(d.error||'密码错误');
+};
+refreshAuth();
+
+// ---- notify settings ----
+(function(){
+  const btn=document.getElementById('ntfBtn');
+  const panel=document.getElementById('ntfPanel');
+  if(!btn||!panel) return;
+  const ids={research_done:'ntf-done',research_stall:'ntf-stall',alerts:'ntf-alerts',game_print:'ntf-game'};
+  btn.onclick=async()=>{
+    panel.style.display = panel.style.display==='none' ? 'block' : 'none';
+    if(panel.style.display!=='block') return;
+    try{
+      const d=await fetch('/api/notify').then(r=>r.json());
+      for(const k in ids){ const el=document.getElementById(ids[k]); if(el) el.checked = d[k]!==false; }
+    }catch(e){}
+  };
+  document.getElementById('ntfClose').onclick=()=>{panel.style.display='none';};
+  document.getElementById('ntfSave').onclick=async()=>{
+    const body={};
+    for(const k in ids){ const el=document.getElementById(ids[k]); if(el) body[k]=el.checked; }
+    const r=await fetch('/api/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const d=await r.json();
+    const msg=document.getElementById('ntfMsg');
+    if(d.ok){ msg.style.color='#5fbf8f'; msg.textContent='已保存'; setTimeout(()=>{panel.style.display='none';},800); }
+    else { msg.style.color='#e06060'; msg.textContent=d.error||'保存失败'; }
+  };
+})();
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    const p=document.getElementById('ntfPanel'); if(p && p.style.display!=='none') p.style.display='none';
+    if(tip) tip.style.display='none';
+    hover=null;hoverBelt=null;hoverPipe=null;hoverCluster=null;scheduleDraw();
+  }
+});
+</script>
+
+</body>
+</html>
