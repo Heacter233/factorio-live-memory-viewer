@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.log
+viewer/data/
+data/
+*.tmp
+.env
